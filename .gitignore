@@ -1,0 +1,52 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python packages and cache
+*.egg-info/
+.python-version
+pip-wheel-metadata/
+
+# Node.js
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# Project cache and logs
+cache/
+logs/
+*.log
+
+# Model weights and datasets
+models/*
+!models/.gitkeep
+data/raw/
+data/processed/
+documents/*
+!documents/.gitkeep
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local npm configuration
+.npmrc
