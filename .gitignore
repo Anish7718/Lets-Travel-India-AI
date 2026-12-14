@@ -50,3 +50,33 @@ desktop.ini
 
 # Local npm configuration
 .npmrc
+
+# Python virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local caches and logs
+cache/
+logs/
+*.log
+
+# Local model files
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.bin
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3

@@ -1,0 +1,13 @@
+﻿# Backend Framework
+fastapi[standard]==0.168.0
+uvicorn[standard]==0.57.0
+
+# Data Validation and Configuration
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+
+# Database and ORM
+sqlalchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.10
