@@ -1,87 +1,54 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.python-version
+pip-wheel-metadata/
 
-# Virtual Environment
+# Virtual environments
 .venv/
 venv/
 env/
 
-# Environment variables and secrets
+# Secrets
 .env
 .env.*
 !.env.example
 
-# Python packages and cache
-*.egg-info/
-.python-version
-pip-wheel-metadata/
-
-# Node.js
+# Node
 node_modules/
 dist/
 build/
 .next/
 coverage/
 
-# Project cache and logs
+# Cache and logs
 cache/
 logs/
 *.log
 
-# Model weights and datasets
+# Models and datasets
 models/*
 !models/.gitkeep
 data/raw/
 data/processed/
 documents/*
 !documents/.gitkeep
-
-# Jupyter
-.ipynb_checkpoints/
-
-# OS files
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Local npm configuration
-.npmrc
-
-# Python virtual environment
-.venv/
-venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
-
-# Local caches and logs
-cache/
-logs/
-*.log
-
-# Local model files
 *.gguf
 *.safetensors
 *.pt
 *.pth
 *.bin
 
-# Local database files
+# Local databases
 *.db
 *.sqlite
 *.sqlite3
 
-# RAG local storage and generated files
+# RAG generated files
 backend/storage/
 *.bak
 *.backup
@@ -89,3 +56,10 @@ backend/storage/
 backup_*/
 rag_test_sample.pdf
 rag_security_test.pdf
+
+# Jupyter and OS
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+desktop.ini
+.npmrc
