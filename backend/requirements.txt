@@ -18,3 +18,11 @@ PyJWT==2.15.1
 
 #email validator
 email-validator==2.4.0
+# RAG - PDF Ingestion
+PyMuPDF==2.2
+python-multipart==0.0.34
+sentence-transformers==6.3.0
+faiss-cpu==1.16.1
+
+# RAG - Hybrid Search
+rank-bm25==0.2.2

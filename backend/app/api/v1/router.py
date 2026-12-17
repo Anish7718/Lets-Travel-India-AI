@@ -6,6 +6,7 @@ from backend.app.api.v1.endpoints import (
     locations,
     destinations,
     maps,
+    rag,
 )
 
 api_router = APIRouter()
@@ -24,3 +25,5 @@ api_router.include_router(destinations.router)
 
 # Maps & Nearby Discovery APIs
 api_router.include_router(maps.router)
+# RAG PDF Ingestion API
+api_router.include_router(rag.router)

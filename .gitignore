@@ -80,3 +80,12 @@ logs/
 *.db
 *.sqlite
 *.sqlite3
+
+# RAG local storage and generated files
+backend/storage/
+*.bak
+*.backup
+*.reranker.bak
+backup_*/
+rag_test_sample.pdf
+rag_security_test.pdf
