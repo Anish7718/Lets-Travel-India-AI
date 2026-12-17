@@ -1,22 +1,16 @@
 ﻿import httpx
 
-from typing import Literal
-
 from fastapi import APIRouter, HTTPException, Query
 
 from backend.app.integrations.geocoding import geocoding_service
-from backend.app.integrations.openstreetmap import openstreetmap_service
-
 from backend.app.schemas.map import (
     GeocodingResult,
     ReverseGeocodingResult,
-    NearbyPlaceResponse,
 )
-
 
 router = APIRouter(
     prefix="/maps",
-    tags=["Maps & Nearby Discovery"],
+    tags=["Maps & Geocoding"],
 )
 
 
@@ -40,7 +34,7 @@ def handle_external_error(error: Exception):
         )
 
 
-# 1. Forward Geocoding
+# Forward Geocoding
 @router.get(
     "/geocode",
     response_model=list[GeocodingResult],
@@ -59,7 +53,7 @@ async def search_location(
         handle_external_error(error)
 
 
-# 2. Reverse Geocoding
+# Reverse Geocoding
 @router.get(
     "/reverse",
     response_model=ReverseGeocodingResult,
@@ -80,41 +74,6 @@ async def reverse_geocode(
             "lon": result.get("lon"),
             "address": result.get("address", {}),
         }
-
-    except ValueError as error:
-        raise HTTPException(status_code=422, detail=str(error))
-
-    except (httpx.HTTPStatusError, httpx.RequestError) as error:
-        handle_external_error(error)
-
-
-# 3. Nearby Places Discovery
-@router.get(
-    "/nearby",
-    response_model=list[NearbyPlaceResponse],
-)
-async def get_nearby_places(
-    latitude: float = Query(..., ge=-90, le=90),
-    longitude: float = Query(..., ge=-180, le=180),
-    radius: int = Query(5000, ge=100, le=50000),
-    category: Literal[
-        "tourism",
-        "temples",
-        "hotels",
-        "restaurants",
-        "nature",
-    ] = "tourism",
-    limit: int = Query(20, ge=1, le=100),
-):
-    try:
-        places = await openstreetmap_service.search_nearby_places(
-            latitude=latitude,
-            longitude=longitude,
-            radius=radius,
-            category=category,
-        )
-
-        return places[:limit]
 
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error))

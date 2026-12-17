@@ -1,5 +1,6 @@
-from pydantic import BaseModel, Field, ConfigDict
-from typing import Any
+﻿from typing import Any
+
+from pydantic import BaseModel, Field
 
 
 class GeocodingResult(BaseModel):
@@ -16,19 +17,3 @@ class ReverseGeocodingResult(BaseModel):
     lat: str | None = None
     lon: str | None = None
     address: dict[str, Any] = Field(default_factory=dict)
-
-
-class NearbyPlaceResponse(BaseModel):
-    model_config = ConfigDict(extra="allow")
-
-    osm_id: int
-    osm_type: str
-    name: str
-    category: str
-    latitude: float
-    longitude: float
-    address: str | dict[str, Any] | None = None
-    website: str | None = None
-    phone: str | None = None
-    opening_hours: str | None = None
-    tags: dict[str, Any] = Field(default_factory=dict)
