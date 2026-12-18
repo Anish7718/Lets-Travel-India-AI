@@ -1,23 +1,61 @@
-﻿# Let's Travel India AI
+# 🇮🇳 Let's Travel India AI
 
 > Discover India. Experience More. Travel Smarter.
 
-An AI-powered India Travel Intelligence Platform for exploring destinations, generating personalized itineraries, and accessing travel information.
+An AI-powered India Travel Intelligence Platform designed to help users explore destinations, generate personalized itineraries, and access travel information through intelligent AI-powered features.
 
-## Current Implementation Status
+## 🌐 Live Application
+
+**Frontend – Live Demo:**  
+https://lets-travel-india-ai.vercel.app/
+
+**Backend – Live API:**  
+https://lets-travel-india-ai.onrender.com
+
+**API Documentation:**  
+https://lets-travel-india-ai.onrender.com/docs
+
+**GitHub Repository:**  
+https://github.com/Anish7718/Lets-Travel-India-AI
+
+## 🚀 Deployment Status
+
+| Component | Technology | Hosting | Status |
+|---|---|---|---|
+| Frontend | React + Vite | Vercel | 🟢 Deployed |
+| Backend | FastAPI | Render | 🟢 Deployed |
+| Database | PostgreSQL | Render | 🟢 Available |
+| Source Code | Git + GitHub | GitHub | 🟢 Available |
+
+## ✨ Key Features
+
+- AI-powered India travel planning.
+- Destination exploration and discovery.
+- Personalized itinerary generation.
+- JWT-based authentication and refresh-token management.
+- PDF ingestion and RAG-based document retrieval.
+- Hybrid search using vector and keyword retrieval.
+- Multi-provider LLM architecture.
+- RESTful APIs using FastAPI.
+
+## 📌 Current Implementation Status
 
 - FastAPI backend with versioned REST APIs.
 - React frontend powered by Vite.
 - PostgreSQL with SQLAlchemy and Alembic migrations.
-- JWT-based authentication and refresh-token management.
+- JWT-based authentication.
 - AI-powered itinerary generation.
 - RAG-based PDF ingestion and retrieval.
-- Hybrid search using vector and keyword retrieval.
+- Hybrid search using FAISS and BM25.
 - Multi-provider LLM architecture: Groq, Azure AI Foundry, and Ollama.
+- Frontend production deployment on Vercel.
+- Backend production deployment on Render.
 
-## API Modules
+**Note:** Deployment is complete. End-to-end validation of all application features is still in progress.
 
-All modules are registered under `/api/v1`:
+## 🧩 API Modules
+
+All API modules are registered under `/api/v1`:
 
 1. Health Check
 2. Authentication
@@ -28,15 +66,21 @@ All modules are registered under `/api/v1`:
 7. AI Chat
 8. AI Itinerary Generation
 
-## Technology Stack
+## 🛠️ Technology Stack
 
-**Backend:** Python 3.12, FastAPI, SQLAlchemy, Alembic, PostgreSQL.
+**Backend:**  
+Python 3.12, FastAPI, SQLAlchemy, Alembic, PostgreSQL.
 
-**Frontend:** React, JavaScript, Vite.
+**Frontend:**  
+React, JavaScript, Vite, HTML, CSS.
 
-**AI & Retrieval:** Sentence Transformers, FAISS, BM25, Groq, Azure AI Foundry, Ollama.
+**AI & Retrieval:**  
+Sentence Transformers, FAISS, BM25, Groq, Azure AI Foundry, Ollama.
 
-## Project Structure
+**Deployment & Version Control:**  
+Git, GitHub, Render, Vercel.
+
+## 📂 Project Structure
 
 ```text
 Lets-Travel-India-AI/
@@ -62,9 +106,9 @@ Lets-Travel-India-AI/
 └── README.md
 ```
 
-## Local Development
+## 💻 Local Development
 
-### Backend
+### Backend Setup
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -73,13 +117,13 @@ python -m alembic -c alembic.ini upgrade head
 uvicorn backend.app.main:app --reload
 ```
 
-Backend: http://127.0.0.1:8000
+Backend: `http://127.0.0.1:8000`
 
-API Documentation: http://127.0.0.1:8000/docs
+API Documentation: `http://127.0.0.1:8000/docs`
 
 Configure `.env` using `.env.example` as a reference.
 
-### Frontend
+### Frontend Setup
 
 ```powershell
 cd frontend
@@ -89,39 +133,38 @@ npm run dev
 
 Configure `frontend/.env.local` using `frontend/.env.example`.
 
-## Security
+For production builds:
 
-- Keep API keys, database credentials, and JWT secrets in environment files.
+```powershell
+npm run build
+```
+
+## 🔐 Security
+
+- Keep API keys, database credentials, and JWT secrets in environment variables.
 - Never commit `.env` or `.env.local`.
-- Configure production CORS and strong JWT secrets before deployment.
+- Configure production CORS and strong JWT secrets.
+- Protect authenticated endpoints using appropriate access controls.
 
-## Validation
+## ✅ Validation
 
-- Python dependency consistency check completed.
-- Alembic migration consistency check completed.
-- Frontend ESLint validation completed.
+- Python syntax validation completed for optimized RAG services.
+- Alembic migrations successfully executed in production.
+- Frontend dependency installation completed.
 - Frontend production build completed.
-- Automated pytest coverage is not yet established.
+- Backend successfully deployed on Render.
+- Frontend successfully deployed on Vercel.
+- End-to-end functional testing remains in progress.
 
-## Current Limitations
-
-- Live travel prices and availability are not guaranteed.
-- Some destination cards use static frontend content.
-- Automatic frontend refresh-token recovery is not implemented.
-- Production deployment and configuration are pending.
-
-## Roadmap
+## 🗺️ Roadmap
 
 - Complete end-to-end frontend/backend validation.
-- Expand automated tests.
-- Evaluate RAG retrieval quality.
-- Complete production security checks.
-- Deploy backend and frontend.
+- Expand automated test coverage.
+- Evaluate RAG retrieval quality and performance.
+- Optimize production resource consumption.
+- Improve authentication and session management.
+- Enhance destination data and travel information.
 
-## Repository
-
-https://github.com/Anish7718/Lets-Travel-India-AI
-
-## License
+## 📜 License
 
 License information will be added separately.
