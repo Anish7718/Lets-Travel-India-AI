@@ -7,6 +7,8 @@ from backend.app.api.v1.endpoints import (
     destinations,
     maps,
     rag,
+    chat,
+    itineraries,
 )
 
 api_router = APIRouter()
@@ -25,5 +27,12 @@ api_router.include_router(destinations.router)
 
 # Maps & Nearby Discovery APIs
 api_router.include_router(maps.router)
-# RAG PDF Ingestion API
+
+# RAG PDF Ingestion and Search APIs
 api_router.include_router(rag.router)
+
+# AI Chat API
+api_router.include_router(chat.router)
+
+# AI Itinerary Generation APIs
+api_router.include_router(itineraries.router)

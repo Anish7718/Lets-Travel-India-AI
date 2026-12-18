@@ -2,9 +2,17 @@
 import re
 import time
 
-os.environ["HF_HOME"] = r"E:\AI_Models\HuggingFace"
-os.environ["HF_HUB_CACHE"] = r"E:\AI_Models\HuggingFace\hub"
-os.environ["SENTENCE_TRANSFORMERS_HOME"] = r"E:\AI_Models\HuggingFace"
+from pathlib import Path
+
+from backend.app.core.config import settings
+
+# Use configured cache paths or an OS-independent default.
+hf_home = settings.HF_HOME or str(Path.home() / ".cache" / "huggingface")
+hf_hub_cache = settings.HF_HUB_CACHE or str(Path(hf_home) / "hub")
+
+os.environ["HF_HOME"] = hf_home
+os.environ["HF_HUB_CACHE"] = hf_hub_cache
+os.environ["SENTENCE_TRANSFORMERS_HOME"] = hf_home
 
 from rank_bm25 import BM25Okapi
 from sqlalchemy.orm import Session

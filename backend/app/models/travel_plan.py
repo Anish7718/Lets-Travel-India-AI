@@ -10,6 +10,7 @@ from sqlalchemy import (
     Integer,
     CheckConstraint,
     UniqueConstraint,
+    JSON,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -31,6 +32,18 @@ class TravelPlan(Base):
     )
 
     title: Mapped[str] = mapped_column(String(200), nullable=False)
+
+    destination: Mapped[str | None] = mapped_column(String(200))
+    starting_location: Mapped[str | None] = mapped_column(String(200))
+    travellers: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=1,
+        server_default="1"
+    )
+    travel_style: Mapped[str | None] = mapped_column(String(50))
+    interests: Mapped[list | None] = mapped_column(JSON)
+
     start_date: Mapped[date | None] = mapped_column(Date)
     end_date: Mapped[date | None] = mapped_column(Date)
     estimated_budget: Mapped[float | None] = mapped_column(Numeric(12, 2))

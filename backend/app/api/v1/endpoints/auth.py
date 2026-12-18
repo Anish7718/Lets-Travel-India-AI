@@ -21,8 +21,7 @@ from backend.app.services.user_service import (
 
 from backend.app.services.refresh_token_service import (
     issue_refresh_token,
-    get_valid_refresh_token,
-    revoke_refresh_token,
+    rotate_refresh_token,
 )
 
 from backend.app.core.security import create_access_token
@@ -130,38 +129,22 @@ def refresh_access_token(
     token_data: RefreshTokenRequest,
     db: Session = Depends(get_db),
 ):
-    token_record = get_valid_refresh_token(
+    result = rotate_refresh_token(
         db=db,
         raw_token=token_data.refresh_token,
     )
 
-    if not token_record:
+    if not result:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired refresh token.",
         )
 
-    user = db.get(User, token_record.user_id)
-
-    if not user or not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User account is inactive or unavailable.",
-        )
-
-    revoke_refresh_token(
-        db=db,
-        token_record=token_record,
-    )
+    user, new_refresh_token = result
 
     new_access_token = create_access_token(
         subject=str(user.id),
         token_version=user.token_version,
-    )
-
-    new_refresh_token = issue_refresh_token(
-        db=db,
-        user=user,
     )
 
     return TokenResponse(

@@ -26,3 +26,8 @@ faiss-cpu==1.16.1
 
 # RAG - Hybrid Search
 rank-bm25==0.2.2
+
+# LLM Providers
+openai==3.73.0
+
+groq==1.7.0
