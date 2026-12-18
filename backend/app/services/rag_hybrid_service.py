@@ -1,48 +1,63 @@
 ﻿import os
 import re
-import time
-
 from pathlib import Path
-
-from backend.app.core.config import settings
-
-# Use configured cache paths or an OS-independent default.
-hf_home = settings.HF_HOME or str(Path.home() / ".cache" / "huggingface")
-hf_hub_cache = settings.HF_HUB_CACHE or str(Path(hf_home) / "hub")
-
-os.environ["HF_HOME"] = hf_home
-os.environ["HF_HUB_CACHE"] = hf_hub_cache
-os.environ["SENTENCE_TRANSFORMERS_HOME"] = hf_home
 
 from rank_bm25 import BM25Okapi
 from sqlalchemy.orm import Session
-from sentence_transformers import CrossEncoder
 
 from backend.app.models.rag import Document, DocumentChunk
 from backend.app.services.rag_vector_service import search_user_index
 
 
+# Hugging Face cache configuration
+HF_HOME = os.getenv(
+    "HF_HOME",
+    str(Path.home() / ".cache" / "huggingface"),
+)
+
+HF_HUB_CACHE = os.getenv(
+    "HF_HUB_CACHE",
+    str(Path(HF_HOME) / "hub"),
+)
+
+os.environ["HF_HOME"] = HF_HOME
+os.environ["HF_HUB_CACHE"] = HF_HUB_CACHE
+os.environ["SENTENCE_TRANSFORMERS_HOME"] = HF_HOME
+
+
+# Retrieval configuration
 RRF_K = 60
+
 RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 _reranker = None
 
 
 def get_reranker():
+    """
+    Load Cross-Encoder only when reranking is required.
+    """
     global _reranker
 
     if _reranker is None:
+        from sentence_transformers import CrossEncoder
+
         print("Loading Cross-Encoder reranker...")
+
         _reranker = CrossEncoder(
             RERANKER_MODEL,
             device="cpu",
         )
+
         print("Cross-Encoder loaded successfully.")
 
     return _reranker
 
 
 def tokenize(text: str) -> list[str]:
+    """
+    Convert text into lowercase word tokens.
+    """
     return re.findall(r"\w+", text.lower())
 
 
@@ -50,7 +65,9 @@ def reciprocal_rank_fusion(
     rankings: list[list[int]],
     k: int = RRF_K,
 ) -> dict[int, float]:
-
+    """
+    Combine multiple ranked result lists using RRF.
+    """
     fused_scores = {}
 
     for ranking in rankings:
@@ -69,18 +86,34 @@ def hybrid_search(
     query: str,
     top_k: int = 5,
 ):
+    """
+    Perform hybrid retrieval using:
+    1. BM25 keyword search
+    2. FAISS vector search
+    3. Reciprocal Rank Fusion
+    4. Cross-Encoder reranking
+    """
 
     if not query or not query.strip():
         raise ValueError("Search query cannot be empty.")
 
+    if top_k <= 0:
+        raise ValueError("top_k must be greater than zero.")
+
     query_tokens = tokenize(query)
 
     if not query_tokens:
-        raise ValueError("Search query contains no searchable terms.")
+        raise ValueError(
+            "Search query contains no searchable terms."
+        )
 
+    # Fetch processed document chunks for this user
     rows = (
         db.query(DocumentChunk, Document)
-        .join(Document, DocumentChunk.document_id == Document.id)
+        .join(
+            Document,
+            DocumentChunk.document_id == Document.id,
+        )
         .filter(
             Document.user_id == user_id,
             Document.status == "processed",
@@ -90,18 +123,24 @@ def hybrid_search(
     )
 
     if not rows:
-        raise ValueError("No processed document chunks found for this user.")
+        raise ValueError(
+            "No processed document chunks found for this user."
+        )
 
-    # BM25 retrieval
+    # 1. BM25 keyword retrieval
     corpus = [
         tokenize(chunk.content)
         for chunk, document in rows
     ]
 
     bm25 = BM25Okapi(corpus)
+
     bm25_scores = bm25.get_scores(query_tokens)
 
-    candidate_k = min(len(rows), max(top_k * 3, 10))
+    candidate_k = min(
+        len(rows),
+        max(top_k * 3, 10),
+    )
 
     bm25_indices = sorted(
         range(len(rows)),
@@ -117,10 +156,13 @@ def hybrid_search(
 
     bm25_score_map = {
         chunk.id: float(score)
-        for (chunk, document), score in zip(rows, bm25_scores)
+        for (chunk, document), score in zip(
+            rows,
+            bm25_scores,
+        )
     }
 
-    # FAISS retrieval
+    # 2. FAISS vector retrieval
     vector_results = search_user_index(
         db=db,
         user_id=user_id,
@@ -138,9 +180,12 @@ def hybrid_search(
         for result in vector_results
     }
 
-    # Reciprocal Rank Fusion
+    # 3. Reciprocal Rank Fusion
     fused_scores = reciprocal_rank_fusion(
-        [bm25_ranking, vector_ranking]
+        [
+            bm25_ranking,
+            vector_ranking,
+        ]
     )
 
     candidate_ids = sorted(
@@ -154,10 +199,11 @@ def hybrid_search(
         for chunk, document in rows
     }
 
-    # Prepare candidates for reranking
+    # 4. Prepare reranking candidates
     candidates = []
 
     for chunk_id in candidate_ids:
+
         if chunk_id not in document_map:
             continue
 
@@ -167,20 +213,26 @@ def hybrid_search(
             "chunk_id": chunk.id,
             "document_id": document.id,
             "filename": document.filename,
-            "page_number": (chunk.metadata_json or {}).get("page_number"),
+            "page_number": (
+                chunk.metadata_json or {}
+            ).get("page_number"),
             "content": chunk.content,
             "similarity_score": (
                 vector_result_map[chunk_id]["similarity_score"]
-                if chunk_id in vector_result_map else None
+                if chunk_id in vector_result_map
+                else None
             ),
-            "bm25_score": bm25_score_map.get(chunk_id, 0.0),
+            "bm25_score": bm25_score_map.get(
+                chunk_id,
+                0.0,
+            ),
             "rrf_score": fused_scores[chunk_id],
         })
 
     if not candidates:
         return []
 
-    # Cross-Encoder reranking
+    # 5. Cross-Encoder reranking
     reranker = get_reranker()
 
     pairs = [
@@ -197,7 +249,7 @@ def hybrid_search(
     for item, score in zip(candidates, scores):
         item["reranker_score"] = float(score)
 
-    # Final ranking
+    # 6. Final ranking
     candidates.sort(
         key=lambda item: item["reranker_score"],
         reverse=True,
